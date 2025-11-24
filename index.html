@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern File Downloads</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #10b981;
+            --accent: #8b5cf6;
+            --dark: #0f172a;
+            --darker: #020617;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --glass: rgba(255, 255, 255, 0.05);
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            --transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--darker), var(--dark));
+            color: var(--light);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header-content {
+            position: relative;
+            z-index: 2;
+        }
+        
+        h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 10px rgba(99, 102, 241, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--gray);
+            max-width: 600px;
+            margin: 0 auto 30px;
+        }
+        
+        .os-filters {
+            display: flex;
+            justify-content: center;
+            margin: 30px 0;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .os-filter {
+            background: var(--card-bg);
+            border: 1px solid var(--glass);
+            color: var(--light);
+            padding: 12px 24px;
+            cursor: pointer;
+            border-radius: 12px;
+            transition: var(--transition);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            backdrop-filter: blur(10px);
+            box-shadow: var(--shadow);
+        }
+        
+        .os-filter:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+        }
+        
+        .os-filter.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-color: var(--primary);
+            box-shadow: 0 5px 15px rgba(99, 102, 241, 0.4);
+        }
+        
+        .file-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+            padding: 0 20px 40px;
+        }
+        
+        .file-item {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 25px;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--glass);
+            backdrop-filter: blur(10px);
+            animation: slideIn 0.5s ease forwards;
+            opacity: 0;
+            transform: translateY(20px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+        }
+        
+        .file-item:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+        }
+        
+        .file-info {
+            flex: 1;
+        }
+        
+        .file-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--light);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .file-name i {
+            color: var(--primary);
+        }
+        
+        .file-size {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+        
+        .download-btn {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 10px;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .download-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .download-btn:hover::before {
+            left: 100%;
+        }
+        
+        .download-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(99, 102, 241, 0.5);
+        }
+        
+        .download-btn:hover i {
+            animation: bounce 0.5s ease infinite alternate;
+        }
+        
+        .download-btn:active {
+            transform: scale(0.98);
+        }
+        
+        .download-btn.downloading {
+            animation: downloading 1.5s infinite;
+            pointer-events: none;
+        }
+        
+        .download-btn.downloading i {
+            animation: spin 1s linear infinite;
+        }
+        
+        .download-btn.completed {
+            background: linear-gradient(135deg, var(--secondary), #059669);
+            animation: completed 0.5s ease;
+        }
+        
+        .counter {
+            text-align: center;
+            margin: 20px 0;
+            color: var(--gray);
+            font-size: 1rem;
+            background: var(--card-bg);
+            padding: 10px 20px;
+            border-radius: 10px;
+            display: inline-block;
+            margin-left: 50%;
+            transform: translateX(-50%);
+            border: 1px solid var(--glass);
+        }
+        
+        .promotions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            padding: 0 20px 40px;
+        }
+        
+        .promotion {
+            flex: 1;
+            min-width: 250px;
+            text-align: center;
+        }
+        
+        .promo-link {
+            display: block;
+            padding: 18px 30px;
+            background: linear-gradient(135deg, var(--accent), #7c3aed);
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+        
+        .promo-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .promo-link:hover::before {
+            left: 100%;
+        }
+        
+        .promo-link:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(139, 92, 246, 0.4);
+        }
+        
+        .promo-text {
+            font-weight: 600;
+            font-size: 16px;
+            letter-spacing: 0.5px;
+        }
+        
+        .promo-icon {
+            margin-left: 8px;
+            display: inline-block;
+            transition: transform 0.3s ease;
+        }
+        
+        .promo-link:hover .promo-icon {
+            transform: translateX(5px);
+        }
+        
+        .github-promo {
+            background: linear-gradient(135deg, #1f2937, #111827) !important;
+            border: 1px solid rgba(55, 65, 81, 0.5);
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideIn {
+            from { 
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes bounce {
+            from {
+                transform: translateY(0);
+            }
+            to {
+                transform: translateY(-3px);
+            }
+        }
+        
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        
+        @keyframes downloading {
+            0% {
+                background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            }
+            50% {
+                background: linear-gradient(135deg, #f59e0b, #d97706);
+            }
+            100% {
+                background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            }
+        }
+        
+        @keyframes completed {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .file-list {
+                grid-template-columns: 1fr;
+            }
+            
+            .os-filters {
+                gap: 10px;
+            }
+            
+            .os-filter {
+                padding: 10px 16px;
+                font-size: 0.9rem;
+            }
+        }
+        
+        /* Floating background elements */
+        .floating-elements {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .floating-element {
+            position: absolute;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            opacity: 0.1;
+            animation: float 15s infinite linear;
+        }
+        
+        .floating-element:nth-child(1) {
+            width: 200px;
+            height: 200px;
+            top: 10%;
+            left: 5%;
+            animation-delay: 0s;
+        }
+        
+        .floating-element:nth-child(2) {
+            width: 150px;
+            height: 150px;
+            top: 60%;
+            left: 80%;
+            animation-delay: 3s;
+        }
+        
+        .floating-element:nth-child(3) {
+            width: 100px;
+            height: 100px;
+            top: 80%;
+            left: 10%;
+            animation-delay: 6s;
+        }
+        
+        .floating-element:nth-child(4) {
+            width: 120px;
+            height: 120px;
+            top: 20%;
+            left: 70%;
+            animation-delay: 9s;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-20px) rotate(180deg);
+            }
+            100% {
+                transform: translateY(0) rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-elements">
+        <div class="floating-element"></div>
+        <div class="floating-element"></div>
+        <div class="floating-element"></div>
+        <div class="floating-element"></div>
+    </div>
+    
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <h1><i class="fas fa-cloud-download-alt"></i> Modern Downloads</h1>
+                <p class="subtitle">Access the latest software versions with a sleek, modern interface designed for optimal user experience</p>
+            </div>
+        </header>
+        
+        <div class="os-filters">
+            <button class="os-filter active" data-os="all">
+                <i class="fas fa-layer-group"></i> All Files
+            </button>
+            <button class="os-filter" data-os="windows">
+                <i class="fab fa-windows"></i> Windows
+            </button>
+            <button class="os-filter" data-os="linux">
+                <i class="fab fa-linux"></i> Linux
+            </button>
+            <button class="os-filter" data-os="macos">
+                <i class="fab fa-apple"></i> macOS
+            </button>
+        </div>
+        
+        <div class="counter">
+            Showing <span id="file-count">15</span> files
+        </div>
+        
+        <div class="file-list">
+            <div class="file-item" data-os="linux">
+                <div class="file-info">
+                    <div class="file-name"><i class="fas fa-file-archive"></i> v2rayN-linux-64.AppImage</div>
+                    <div class="file-size">103.63 MB - Last updated: 2025-10-24 06:23:17</div>
+                </div>
+                <a href="v2rayN-linux-64.AppImage" class="download-btn" download>
+                    <i class="fas fa-download"></i> Download
+                </a>
+            </div>
+            
+            <div class="file-item" data-os="linux">
+                <div class="file-info">
+                    <div class="file-name"><i class="fas fa-cube"></i> v2rayN-linux-64.deb</div>
+                    <div class="file-size">74.06 MB - Last updated: 2025-10-24 06:23:22</div>
+                </div>
+                <a href="v2rayN-linux-64.deb" class="download-btn" download>
+                    <i class="fas fa-download"></i> Download
+                </a>
+            </div>
+            
+            <div class="file-item" data-os="linux">
+                <div class="file-info">
+                    <div class="file-name"><i class="fas fa-file-archive"></i> v2rayN-linux-64.zip</div>
+                    <div class="file-size">106.14 MB - Last updated: 2025-10-24 06:23:29</div>
+                </div>
+                <a href="v2rayN-linux-64.zip" class="download-btn" download>
+                    <i class="fas fa-download"></i> Download
+                </a>
+            </div>
+            
+            <div class="file-item" data-os="linux">
+                <div class="file-info">
+                    <div class="file-name"><i class="fas fa-file-archive"></i> v2rayN-linux-arm64.AppImage</div>
+                    <div class="file-size">97.88 MB - Last updated: 2025-10-24 06:23:35</div>
+                </div>
+                <a href="v2rayN-linux-arm64.AppImage" class="download-btn" download>
+                    <i class="fas fa-download"></i> Download
+                </a>
+            </div>
+            
+            <div class="file-item" data-os="linux">
+                <div class="file-info">
+                    <div class="file-name"><i class="fas fa-cube"></i> v2rayN-linux-arm64.deb</div>
+                    <div class="file-size">66.73 MB - Last updated: 2025-10-24 06:23:40</div>
+                </div>
+                <a href="v2rayN-linux-arm64.deb" class="download-btn" download>
+                    <i class="fas fa-download"></i> Download
+                </a>
+            </div>
+            
+            <div class="file-item" data-os="linux">
+                <div class="file-info">
+                    <div class="file-name"><i class="fas fa-file-archive"></i> v2rayN-linux-arm64.zip</div>
+                    <div class="file-size">99.85 MB - Last updated: 2025-10-24 06:23:46</div>
+                </div>
+                <a href="v2rayN-linux-arm64.zip" class="download-btn" download>
+                    <i class="fas fa-download"></i> Download
+                </a>
+            </div>
+            
+            <div class="file-item" data-os="macos">
+                <div class="file-info">
+                    <div class="file-name"><i class="fas fa-compact-disc"></i> v2rayN-macos-64.dmg</div>
+                    <div class="file-size">103.15 MB - Last updated: 2025-10-24 06:23:53</div>
+                </div>
+                <a href="v2rayN-macos-64.dmg" class="download-btn" download>
+                    <i class="fas fa-download"></i> Download
+                </a>
+            </div>
+            
+            <div class="file-item" data-os="macos">
+                <div class="file-info">
+                    <div class="file-name"><i class="fas fa-file-archive"></i> v2rayN-macos-64.zip</div>
+                    <div class="file-size">106.44 MB - Last updated: 2025-10-24 06:24:00</div>
+                </div>
+                <a href="v2rayN-macos-64.zip" class="download-btn" download>
+                    <i class="fas fa-download"></i> Download
+                </a>
+            </div>
+            
+            <div class="file-item" data-os="macos">
+                <div class="file-info">
+                    <div class="file-name"><i class="fas fa-compact-disc"></i> v2rayN-macos-arm64.dmg</div>
+                    <div class="file-size">98.6 MB - Last updated: 2025-10-24 06:24:07</div>
+                </div>
+                <a href="v2rayN-macos-arm64.dmg" class="download-btn" download>
+                    <i class="fas fa-download"></i> Download
+                </a>
+            </div>
+            
+            <div class="file-item" data-os="macos">
+                <div class="file-info">
+                    <div class="file-name"><i class="fas fa-file-archive"></i> v2rayN-macos-arm64.zip</div>
+                    <div class="file-size">101.54 MB - Last updated: 2025-10-24 06:24:14</div>
+                </div>
+                <a href="v2rayN-macos-arm64.zip" class="download-btn" download>
+                    <i class="fas fa-download"></i> Download
+                </a>
+            </div>
+            
+            <div class="file-item" data-os="windows">
+                <div class="file-info">
+                    <div class="file-name"><i class="fas fa-file-archive"></i> v2rayN-windows-64-SelfContained.zip</div>
+                    <div class="file-size">132.77 MB - Last updated: 2025-10-24 06:24:29</div>
+                </div>
+                <a href="v2rayN-windows-64-SelfContained.zip" class="download-btn" download>
+                    <i class="fas fa-download"></i> Download
+                </a>
+            </div>
+            
+            <div class="file-item" data-os="windows">
+                <div class="file-info">
+                    <div class="file-name"><i class="fas fa-file-archive"></i> v2rayN-windows-64-desktop.zip</div>
+                    <div class="file-size">103.06 MB - Last updated: 2025-10-24 06:24:20</div>
+                </div>
+                <a href="v2rayN-windows-64-desktop.zip" class="download-btn" download>
+                    <i class="fas fa-download"></i> Download
+                </a>
+            </div>
+            
+            <div class="file-item" data-os="windows">
+                <div class="file-info">
+                    <div class="file-name"><i class="fas fa-file-archive"></i> v2rayN-windows-64.zip</div>
+                    <div class="file-size">66.3 MB - Last updated: 2025-10-24 06:24:34</div>
+                </div>
+                <a href="v2rayN-windows-64.zip" class="download-btn" download>
+                    <i class="fas fa-download"></i> Download
+                </a>
+            </div>
+            
+            <div class="file-item" data-os="windows">
+                <div class="file-info">
+                    <div class="file-name"><i class="fas fa-file-archive"></i> v2rayN-windows-arm64-desktop.zip</div>
+                    <div class="file-size">96.68 MB - Last updated: 2025-10-24 06:24:40</div>
+                </div>
+                <a href="v2rayN-windows-arm64-desktop.zip" class="download-btn" download>
+                    <i class="fas fa-download"></i> Download
+                </a>
+            </div>
+            
+            <div class="file-item" data-os="windows">
+                <div class="file-info">
+                    <div class="file-name"><i class="fas fa-file-archive"></i> v2rayN-windows-arm64.zip</div>
+                    <div class="file-size">61.57 MB - Last updated: 2025-10-24 06:24:44</div>
+                </div>
+                <a href="v2rayN-windows-arm64.zip" class="download-btn" download>
+                    <i class="fas fa-download"></i> Download
+                </a>
+            </div>
+        </div>
+        
+        <div class="promotions">
+            <div class="promotion">
+                <a href="https://9.234456.xyz/abc.html?t=1764001383" target="_blank" class="promo-link">
+                    <span class="promo-text">Premium Features</span>
+                    <span class="promo-icon">➔</span>
+                </a>
+            </div>
+            
+            <div class="promotion">
+                <a href="https://github.com/2dust/v2rayN/releases" target="_blank" class="promo-link github-promo">
+                    <span class="promo-text">GitHub Repository</span>
+                    <span class="promo-icon">➔</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const filters = document.querySelectorAll(".os-filter");
+            const fileItems = document.querySelectorAll(".file-item");
+            const fileCount = document.getElementById("file-count");
+            const downloadButtons = document.querySelectorAll(".download-btn");
+            
+            // Add animation delay to each file item
+            fileItems.forEach((item, index) => {
+                item.style.animationDelay = `${index * 0.05}s`;
+            });
+            
+            // Add click event to each filter button
+            filters.forEach(filter => {
+                filter.addEventListener("click", function() {
+                    const os = this.getAttribute("data-os");
+                    
+                    // Toggle active class on buttons
+                    filters.forEach(btn => btn.classList.remove("active"));
+                    this.classList.add("active");
+                    
+                    // Filter file items
+                    let visibleCount = 0;
+                    fileItems.forEach(item => {
+                        const itemOS = item.getAttribute("data-os");
+                        if (os === "all" || itemOS === os) {
+                            item.classList.remove("hidden");
+                            visibleCount++;
+                        } else {
+                            item.classList.add("hidden");
+                        }
+                    });
+                    
+                    // Update file count
+                    fileCount.textContent = visibleCount;
+                });
+            });
+            
+            // Add click event to download buttons for animation
+            downloadButtons.forEach(button => {
+                button.addEventListener("click", function(e) {
+                    // Only animate if it's not a real download (for demo purposes)
+                    if (!this.getAttribute('href').startsWith('http')) {
+                        e.preventDefault();
+                        
+                        // Add downloading animation
+                        this.classList.add("downloading");
+                        
+                        // Simulate download completion after 2 seconds
+                        setTimeout(() => {
+                            this.classList.remove("downloading");
+                            this.classList.add("completed");
+                            
+                            // Reset after animation
+                            setTimeout(() => {
+                                this.classList.remove("completed");
+                            }, 1000);
+                        }, 2000);
+                    }
+                });
+            });
+            
+            // Initialize file count
+            fileCount.textContent = fileItems.length;
+        });
+    </script>
+</body>
+</html>
